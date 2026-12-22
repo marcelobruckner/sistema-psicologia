@@ -299,8 +299,8 @@ ng serve
 
 ### Usuários Disponíveis
 - **Admin**: `admin` / Senha: `123` (ADMIN - apenas visualização)
-- **Psicólogo 1**: `Carolina` / Senha: `123` (PSICOLOGO - CRUD completo)
-- **Psicólogo 2**: `Heloisa` / Senha: `123` (PSICOLOGO - CRUD completo)
+- **Psicólogo 1**: `Carol` / Senha: `123456` (PSICOLOGO - CRUD completo)
+- **Psicólogo 2**: `Dani` / Senha: `123456` (PSICOLOGO - CRUD completo)
 
 ### Diferenças de Perfil
 - **ADMIN**: Pode apenas visualizar pacientes (sem botões de ação)

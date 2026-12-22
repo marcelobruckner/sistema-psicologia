@@ -1,0 +1,120 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: frontend-html
+  namespace: psicologia
+data:
+  index.html: |
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Sistema Psicologia</title>
+        <style>
+            body { font-family: Arial, sans-serif; margin: 40px; }
+            .container { max-width: 600px; margin: 0 auto; }
+            button { padding: 10px 20px; margin: 10px; }
+            #result { background: #f5f5f5; padding: 20px; margin: 20px 0; }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>Sistema Psicologia - OpenShift</h1>
+            
+            <h2>Teste da API</h2>
+            <button onclick="testHealth()">Testar Health</button>
+            <button onclick="testLogin()">Testar Login</button>
+            
+            <div id="result"></div>
+            
+            <script>
+                async function testHealth() {
+                    try {
+                        const response = await fetch('/api/health');
+                        const data = await response.json();
+                        document.getElementById('result').innerHTML = 
+                            '<h3>Health Check:</h3><pre>' + JSON.stringify(data, null, 2) + '</pre>';
+                    } catch (error) {
+                        document.getElementById('result').innerHTML = 
+                            '<h3>Erro:</h3><pre>' + error.message + '</pre>';
+                    }
+                }
+                
+                async function testLogin() {
+                    try {
+                        const response = await fetch('/api/auth/login', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ username: 'admin', password: '123' })
+                        });
+                        const data = await response.json();
+                        document.getElementById('result').innerHTML = 
+                            '<h3>Login:</h3><pre>' + JSON.stringify(data, null, 2) + '</pre>';
+                    } catch (error) {
+                        document.getElementById('result').innerHTML = 
+                            '<h3>Erro:</h3><pre>' + error.message + '</pre>';
+                    }
+                }
+            </script>
+        </div>
+    </body>
+    </html>
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  namespace: psicologia
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: frontend
+  template:
+    metadata:
+      labels:
+        app: frontend
+    spec:
+      containers:
+      - name: frontend
+        image: nginx:alpine
+        command: ["/bin/sh"]
+        args: ["-c", "cp /html/index.html /usr/share/nginx/html/ && nginx -g 'daemon off;'"]
+        ports:
+        - containerPort: 8080
+        volumeMounts:
+        - name: html-content
+          mountPath: /html
+        - name: nginx-config
+          mountPath: /etc/nginx/conf.d/default.conf
+          subPath: default.conf
+      volumes:
+      - name: html-content
+        configMap:
+          name: frontend-html
+      - name: nginx-config
+        configMap:
+          name: nginx-proxy-config
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-proxy-config
+  namespace: psicologia
+data:
+  default.conf: |
+    server {
+        listen 8080;
+        server_name localhost;
+        root /usr/share/nginx/html;
+        index index.html;
+
+        location / {
+            try_files $uri $uri/ /index.html;
+        }
+
+        location /api/ {
+            proxy_pass http://backend-service:8080/;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+        }
+    }

@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
       - name: frontend
-        image: marcelobruckner/sistema-psicologia-frontend:1.2
+        image: marcelobruckner/sistema-psicologia-frontend:1.1
         ports:
         - containerPort: 80
         resources:
